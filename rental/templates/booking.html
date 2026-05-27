@@ -1,0 +1,15 @@
+<h2>Book Property</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<label>Check In</label>
+<input type="date" name="check_in">
+
+<label>Check Out</label>
+<input type="date" name="check_out">
+
+<button type="submit">Book</button>
+
+</form>

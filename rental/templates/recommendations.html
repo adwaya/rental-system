@@ -1,0 +1,13 @@
+<h2>Recommended Houses</h2>
+
+{% for house in recommended %}
+
+<div>
+
+<h3>{{ house.title }}</h3>
+<p>{{ house.location }}</p>
+<p>₹ {{ house.price }}</p>
+
+</div>
+
+{% endfor %}

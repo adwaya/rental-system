@@ -1,0 +1,15 @@
+<h2>Pending Properties</h2>
+
+{% for property in properties %}
+
+<div>
+
+<h3>{{ property.title }}</h3>
+<p>{{ property.location }}</p>
+<p>₹ {{ property.price }}</p>
+
+<a href="/approve/{{ property.id }}/">✅ Approve</a>
+
+</div>
+
+{% endfor %}

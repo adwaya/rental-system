@@ -1,0 +1,142 @@
+<h2>Chat</h2>
+
+{% for m in messages %}
+
+<p>
+<strong>{{ m.sender }}</strong> :
+{{ m.message }}
+</p>
+
+{% endfor %}
+
+<h2>Chat</h2>
+
+<div id="chat-box"></div>
+
+<input type="text" id="message-input">
+
+<button onclick="sendMessage()">Send</button>
+
+<script>
+
+function sendMessage(){
+
+let msg = document.getElementById("message-input").value;
+
+document.getElementById("chat-box").innerHTML += "<p>"+msg+"</p>";
+
+}
+
+</script>
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Chat</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f5f5f5;
+}
+
+.chat-box{
+width:400px;
+margin:auto;
+background:white;
+border-radius:10px;
+padding:15px;
+}
+
+.messages{
+height:350px;
+overflow-y:scroll;
+border:1px solid #ddd;
+padding:10px;
+margin-bottom:10px;
+}
+
+.sender{
+text-align:right;
+background:#d1ffd6;
+padding:8px;
+margin:5px;
+border-radius:8px;
+}
+
+.receiver{
+text-align:left;
+background:#eeeeee;
+padding:8px;
+margin:5px;
+border-radius:8px;
+}
+
+input{
+width:75%;
+padding:10px;
+}
+
+button{
+padding:10px;
+background:#2f4156;
+color:white;
+border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-box">
+
+<h3>Chat with {{ receiver.username }}</h3>
+
+<div class="messages">
+
+{% for message in messages %}
+
+{% if message.sender == request.user %}
+
+<div class="sender">
+{{ message.text }}
+</div>
+
+{% else %}
+
+<div class="receiver">
+{{ message.text }}
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<input type="text" name="message" placeholder="Type message">
+
+<button type="submit">Send</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
+
+<script>
+
+setInterval(function(){
+location.reload();
+},5000)
+
+</script>

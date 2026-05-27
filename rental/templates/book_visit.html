@@ -1,0 +1,12 @@
+<h2>Book Visit</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<label>Select Date</label>
+<input type="date" name="visit_date">
+
+<button type="submit">Book Visit</button>
+
+</form>

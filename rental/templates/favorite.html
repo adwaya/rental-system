@@ -1,0 +1,13 @@
+<h1>My Favorite Properties</h1>
+
+{% for fav in favorites %}
+
+<div>
+    <h3>{{ fav.property.title }}</h3>
+    <p>{{ fav.property.location }}</p>
+    <p>₹ {{ fav.property.price }}</p>
+</div>
+
+<hr>
+
+{% endfor %}

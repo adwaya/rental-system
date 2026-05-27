@@ -1,0 +1,40 @@
+<h1>Owner Dashboard</h1>
+
+<h2>Your Properties</h2>
+
+{% for property in properties %}
+
+<div>
+<h3>{{ property.title }}</h3>
+<p>{{ property.location }}</p>
+<p>₹ {{ property.price }}</p>
+</div>
+
+{% endfor %}
+
+<hr>
+
+<h2>Visit Bookings</h2>
+
+{% for booking in bookings %}
+
+<div>
+<p>Property: {{ booking.property.title }}</p>
+<img src="{{ booking.property.image.url }}" width="200">
+<p>User: {{ booking.user.username }}</p>
+<p>Date: {{ booking.visit_date }}</p>
+</div>
+
+{% endfor %}
+
+<hr>
+
+<h2>Messages</h2>
+
+{% for message in messages %}
+
+<div>
+<p><b>{{ message.sender.username }}</b>: {{ message.text }}</p>
+</div>
+
+{% endfor %}

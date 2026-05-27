@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>StayHaven Property</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f5efeb;
+}
+
+.container{
+width:70%;
+margin:auto;
+background:white;
+padding:30px;
+}
+
+img{
+width:100%;
+height:350px;
+object-fit:cover;
+}
+
+.price{
+color:green;
+font-size:22px;
+}
+
+.btn{
+padding:10px 20px;
+background:#2f4156;
+color:white;
+text-decoration:none;
+margin-right:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>{{ property.title }}</h2>
+
+<img src="{{ property.image.url }}">
+
+<p><strong>Location:</strong> {{ property.location }}</p>
+
+<p class="price">₹ {{ property.price }}</p>
+
+<p>{{ property.description }}</p>
+
+<hr>
+
+<a class="btn" href="/contact/{{ property.owner.id }}/">Contact Owner</a>
+
+<a class="btn" href="/book_visit/{{ property.id }}/">Book Visit</a>
+
+<a class="btn" href="/favorite/{{ property.id }}/">❤️ Save</a>
+
+<a href="/property/{{ property.id }}/">View Details</a>
+
+<a href="/chat/{{ property.owner.id }}/">💬 Chat with Owner</a>
+
+<a href="/favorite/{{ property.id }}/">❤️ Save</a>
+<a href="/review/{{ property.id }}/">
+    ⭐ Add Review
+</a>
+<a href="/payment/{{ property.id }}/">
+    💳 Book & Pay
+</a>
+reviews = Review.objects.filter(property=property)
+'reviews': reviews
+<h2>Reviews</h2>
+
+{% for review in reviews %}
+
+<div>
+    <h4>{{ review.user.username }}</h4>
+
+    <p>⭐ {{ review.rating }}/5</p>
+
+    <p>{{ review.comment }}</p>
+</div>
+
+<hr>
+
+{% endfor %}
+
+<hr>
+
+<h3>Reviews</h3>
+
+{% for review in reviews %}
+
+<p>
+<strong>{{ review.user.username }}</strong>
+⭐ {{ review.rating }}
+<br>
+{{ review.comment }}
+</p>
+
+{% endfor %}
+
+</div>
+<p>Views: {{ property.views }}</p>
+<p>Rating: {{ review.rating }}/5</p>
+
+<div id="map" style="height:300px;"></div>
+
+<script>
+function initMap() {
+ var propertyLat = parseFloat("{{ property.latitude|default:'0' }}");
+    var propertyLng = parseFloat("{{ property.longitude|default:'0' }}");
+
+    var map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 13,
+        center: { lat: propertyLat, lng: propertyLng }
+    });
+
+    // Property marker
+    new google.maps.Marker({
+        position: { lat: propertyLat, lng: propertyLng },
+        map: map,
+        label: "P"
+    });
+
+    // Get user location
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+
+            var userLat = position.coords.latitude;
+            var userLng = position.coords.longitude;
+
+            // User marker
+            new google.maps.Marker({
+                position: { lat: userLat, lng: userLng },
+                map: map,
+                label: "You"
+            });
+
+            // Center map to user
+            map.setCenter({ lat: userLat, lng: userLng });
+
+        });
+    }
+}
+</script>
+
+<script></script> src="https://maps.googleapis.com/maps/api/js?callback=initMap" async defer></script>
+<h2>Recommended Properties</h2>
+
+<div class="row">
+
+{% for p in recommended_properties %}
+
+<div class="col-md-3">
+
+    <div class="card shadow mb-3">
+
+        <img src="{{ p.image.url }}" class="card-img-top" height="180">
+
+        <div class="card-body">
+
+            <h5>{{ p.title }}</h5>
+
+            <p>{{ p.location }}</p>
+
+            <p>₹ {{ p.price }}</p>
+
+            <a href="/property/{{ p.id }}/" class="btn btn-primary">
+                View
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+</body>
+</html>

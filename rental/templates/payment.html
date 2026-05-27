@@ -1,0 +1,44 @@
+<h2>Payment</h2>
+
+<p>Property Booking Payment</p>
+
+<button>Pay Now</button>
+
+<h1>Payment for {{ property.title }}</h1>
+
+<button id="pay-btn">Pay Now</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+
+var options = {
+
+    "key": "{{ razorpay_key }}",
+
+    "amount": "{{ amount }}",
+
+    "currency": "INR",
+
+    "name": "StayHaven",
+
+    "description": "Property Booking",
+
+    "order_id": "{{ order_id }}",
+
+    "handler": function (response){
+
+        alert("Payment Successful!");
+    }
+};
+
+var rzp1 = new Razorpay(options);
+
+document.getElementById('pay-btn').onclick = function(e){
+
+    rzp1.open();
+
+    e.preventDefault();
+}
+
+</script>

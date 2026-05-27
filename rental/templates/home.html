@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>StayHaven</title>
+    <meta charset="UTF-8">
+    <style>
+
+        body{
+            font-family: Arial;
+            margin:0;
+            background:#f5efeb;
+        }
+
+        header{
+            background:#2f4156;
+            color:white;
+            padding:20px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        header h1{
+            margin:0;
+        }
+
+        nav a{
+            color:white;
+            margin-left:20px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+
+        .hero{
+            text-align:center;
+            padding:100px 20px;
+            background:white;
+        }
+
+        .hero h2{
+            font-size:40px;
+            color:#2f4156;
+        }
+
+        .hero p{
+            font-size:18px;
+            color:#555;
+        }
+
+        .search-box{
+            margin-top:30px;
+        }
+
+        input{
+            padding:10px;
+            width:250px;
+            border:1px solid #ccc;
+            border-radius:5px;
+        }
+
+        button{
+            padding:10px 20px;
+            background:#2f4156;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        .features{
+            display:flex;
+            justify-content:center;
+            gap:40px;
+            padding:50px;
+        }
+
+        .feature-box{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            width:200px;
+            text-align:center;
+            box-shadow:0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        footer{
+            background:#2f4156;
+            color:white;
+            text-align:center;
+            padding:20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>StayHaven</h1>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Explore</a>
+        <a href="{% url 'login' %}">Login</a>
+        <a href="#">Register</a>
+         <a href="{% url 'signup' %}">Register</a>
+         <a href="{% url 'properties' %}">Explore</a>
+         <a href="/map/">Map</a>
+         <a href="{% url 'owner_dashboard' %}">Owner Dashboard</a>
+         <div id="property-list"></div>
+    </nav>
+</header>
+
+<section class="hero">
+    <h2>Find Your Perfect Stay</h2>
+    <p>Discover houses, apartments and rooms for rent</p>
+
+    <div class="search-box">
+        <input type="text" placeholder="Search location">
+        <button>Search</button>
+    </div>
+</section>
+
+<section class="features">
+
+    <div class="feature-box">
+        <h3>Easy Booking</h3>
+        <p>Book homes easily with simple steps.</p>
+    </div>
+
+    <div class="feature-box">
+        <h3>Trusted Owners</h3>
+        <p>Verified property owners and listings.</p>
+    </div>
+
+    <div class="feature-box">
+        <h3>Secure Payments</h3>
+        <p>Safe and secure payment options.</p>
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 StayHaven - Rental Platform</p>
+</footer>
+<button onclick="getLocation()">📍 Use My Location</button>
+
+<p id="location"></p>
+<div id="map" style="height:400px;"></div>
+
+<script>
+
+function getLocation(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(showPosition);
+
+}else{
+
+alert("Geolocation not supported");
+
+}
+
+}
+
+function showPosition(position){
+
+var latitude = position.coords.latitude;
+var longitude = position.coords.longitude;
+
+document.getElementById("location").innerHTML =
+"Latitude: " + latitude + "<br>Longitude: " + longitude;
+
+console.log(latitude, longitude);
+
+var lat = position.coords.latitude;
+var lng = position.coords.longitude;
+
+var map = new google.maps.Map(document.getElementById("map"),{
+
+zoom:14,
+center:{lat:lat,lng:lng}
+
+});
+
+var marker = new google.maps.Marker({
+
+position:{lat:lat,lng:lng},
+map:map,
+title:"You are here"
+
+});
+
+}
+
+</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?callback=getLocation" async defer></script>
+<script>
+
+fetch("http://127.0.0.1:8000/api/properties/")
+
+.then(response => response.json())
+
+.then(data => {
+
+let container = document.getElementById("property-list");
+
+data.forEach(property => {
+
+container.innerHTML += `
+<div>
+<h3>${property.title}</h3>
+<p>${property.location}</p>
+<p>₹ ${property.price}</p>
+</div>
+`;
+
+});
+
+});
+
+</script>
+
+<form action="/search/" method="GET">
+
+<input type="text" name="location" placeholder="Search location">
+
+<button type="submit">Search</button>
+
+</form>
+<div id="chatbot" style="position:fixed;bottom:20px;right:20px;width:300px;background:white;border:1px solid #ccc;padding:10px;border-radius:10px;">
+
+<h3>StayHaven AI 🤖</h3>
+
+<div id="chat-area" style="height:200px;overflow:auto;"></div>
+
+<input type="text" id="user-input" placeholder="Ask about houses">
+
+<button onclick="sendMessage()">Send</button>
+<button onclick="startVoice()">🎤 Speak</button>
+
+</div>
+<script>
+
+function sendMessage(){
+
+let message=document.getElementById("user-input").value;
+
+let chat=document.getElementById("chat-area");
+
+chat.innerHTML += "<p><b>You:</b> "+message+"</p>";
+
+fetch("/chatbot/",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"X-CSRFToken":"{{ csrf_token }}"
+},
+
+body:JSON.stringify({message:message})
+
+})
+.then(response=>response.json())
+.then(data=>{
+
+chat.innerHTML += "<p><b>Bot:</b> "+data.reply+"</p>";
+
+});
+
+}
+function startVoice(){
+
+const recognition = new webkitSpeechRecognition();
+
+recognition.lang = "en-US";
+
+recognition.start();
+
+recognition.onresult = function(event){
+
+let speech = event.results[0][0].transcript;
+
+document.getElementById("user-input").value = speech;
+
+sendMessage();
+
+};
+
+}
+
+</script>
+
+</body>
+</html>
